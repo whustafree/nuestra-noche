@@ -1,0 +1,43 @@
+{
+  "expo": {
+    "name": "Nuestra Noche",
+    "slug": "nuestra-noche",
+    "scheme": "nuestranoche",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "dark",
+    "backgroundColor": "#0D0A0B",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.nuestranoche.app"
+    },
+    "android": {
+      "package": "com.nuestranoche.app",
+      "versionCode": 1,
+      "adaptiveIcon": {
+        "backgroundColor": "#0D0A0B",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      "expo-secure-store",
+      "expo-sqlite",
+      "expo-router",
+      "expo-sharing",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Para mostrarte floristerías, tiendas de regalo y moteles cerca de ti."
+        }
+      ],
+      "expo-font"
+    ]
+  }
+}

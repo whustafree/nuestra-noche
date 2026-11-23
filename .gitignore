@@ -1,0 +1,8 @@
+node_modules/
+.expo/
+dist/
+android/
+keys/
+*.log
+.DS_Store
+maqueta*.png

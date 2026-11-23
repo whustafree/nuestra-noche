@@ -1,0 +1,68 @@
+# Nuestra Noche · v0.1
+
+Postales, invitaciones y planes para parejas. Todo offline, sin cuenta y sin servidor.
+
+## Estado
+
+- [x] Motor de postales: 52 postales en 6 packs, PDF A6 a 300 ppp, imprimir/compartir
+- [x] Cuota real de 3 postales al mes (persistida en SQLite) y VIP ilimitado
+- [x] Licencias Ed25519 offline, un código para los dos teléfonos
+- [x] Planificador: planes con día, hora, lugar, nota, modo sorpresa y cuenta atrás
+- [x] Encuesta «Conoce a tu pareja»: 12 preguntas, respuestas por miembro y aciertos
+- [x] Motor de regalos: cruza las respuestas de los dos con 26 regalos etiquetados, filtra por presupuesto
+- [x] Momento del día: pregunta diaria, respuestas ciegas hasta que contestan los dos, racha
+- [x] Modo discreto: avisos neutros (bandera persistida)
+- [x] Marca de agua en la postal gratis, PDF limpio en VIP
+- [ ] Postal con foto y firma dibujada
+- [ ] Carta animada por enlace (necesita hosting estático gratuito)
+- [ ] Widget, ruleta de planes, icono camuflado, resultado del test como imagen
+- [ ] Packs sueltos de $1,99 y mapa integrado (v1.1)
+
+## Arrancar
+
+```bash
+npm install
+npx expo start
+```
+
+Abre con Expo Go en el mismo WiFi. El archivo `src/app/` es la raíz de Expo Router.
+
+## Licencias
+
+```bash
+npm run license:keygen                                        # solo la primera vez
+npm run license:sign -- --id cliente-01 --email cliente@x.com # emite un código VIP ligado al correo
+```
+
+- Formato v2: `v2|id|vip|emitida|vence|sha256(correo en minúsculas)`, firmado con Ed25519.
+- El correo **no se guarda en la nube**: viaja como hash dentro del código y la app comprueba localmente que el correo introducido coincide. Sirve solo para verificar que la cuenta VIP está activa.
+- Los códigos v1 (sin correo) siguen siendo válidos por compatibilidad.
+- La clave privada está en `keys/secret.hex` (ignorada por git). **Guárdala bien.**
+- La pública va embebida en `src/license.ts`.
+
+Licencia de prueba ligada a `prueba@ejemplo.com`:
+
+```
+NN1.76327c7072756562612d6c6f63616c7c7669707c323032362d31312d32335432313a34333a32322e3734335a7c6e6f6e657c38623137633266316363353133646539333139343231656166643765376363633739376664663863646663303163373235316335356463633862363935333765.0bc47ff00bf91b5e1d945b40e0204037be0b3a94792823dddfe744dfe08ae102a0ef6a66fc161b1c5ffd20f2bc36acc9c1d77eda9524d1a9d3e28ffad36e1500
+```
+
+Para probarla: Ajustes → escribe `prueba@ejemplo.com` y el código → Activar VIP. El mismo código vale en el otro teléfono con el mismo correo.
+
+## Verificación
+
+```bash
+npx tsc --noEmit     # OK
+npx eslint .         # OK
+npx expo-doctor      # 20/20
+npx expo export --platform android
+```
+
+## Estructura
+
+- `src/app/` — pantallas (Expo Router)
+- `src/data/content.ts` — postales, preguntas y catálogo de regalos
+- `src/gifts.ts` — motor de recomendaciones (sin IA, sin red)
+- `src/db/store.ts` — SQLite: cuota, planes, encuesta, momento del día
+- `src/license.ts` — verificación Ed25519
+- `src/utils/postcardHtml.ts` — HTML A6 para `expo-print`
+- `maqueta-v01.html` / `maqueta-v01.png` — maqueta visual completa
