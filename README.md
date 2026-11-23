@@ -62,6 +62,15 @@ En GitHub: **Actions → Build APK → Run workflow**. Cuando termine, entra en 
 
 El APK de debug sirve para probar. Para vender conviene generar un release firmado con tu propio keystore; eso se añadirá como secreto de GitHub cuando tengas el repo.
 
+También puedes descargarlo sin abrir GitHub con:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\download-apk.ps1
+```
+
+El resultado queda en `apk\app-debug.apk` (compilado solo para `arm64-v8a`, compatible con el POCO X3 Pro).
+Repo: https://github.com/whustafree/nuestra-noche
+
 ## Verificación
 
 ```bash
