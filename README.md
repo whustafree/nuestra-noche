@@ -71,6 +71,16 @@ powershell -ExecutionPolicy Bypass -File scripts\download-apk.ps1
 El resultado queda en `apk\app-debug.apk` (compilado solo para `arm64-v8a`, compatible con el POCO X3 Pro).
 Repo: https://github.com/whustafree/nuestra-noche
 
+## Aviso de versión nueva
+
+La app consulta GitHub Releases al abrirse (y en Ajustes → «Buscar actualizaciones»). Si hay una versión mayor, muestra un aviso con botón **Descargar** que abre el APK de la release.
+
+Para que salte el aviso, en cada release nueva hay que:
+1. Subir el número en `app.json` (`version`, por ejemplo `0.1.1`).
+2. Publicar la release en GitHub con tag `v0.1.1` y el APK adjunto.
+
+Sin esos dos pasos la app no detecta cambios. El aviso aparece como máximo una vez al día por versión.
+
 ## Verificación
 
 ```bash
