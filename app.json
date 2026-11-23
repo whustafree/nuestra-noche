@@ -3,7 +3,7 @@
     "name": "Nuestra Noche",
     "slug": "nuestra-noche",
     "scheme": "nuestranoche",
-    "version": "0.1.0",
+    "version": "0.1.1",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "dark",
@@ -14,7 +14,7 @@
     },
     "android": {
       "package": "com.nuestranoche.app",
-      "versionCode": 1,
+      "versionCode": 2,
       "adaptiveIcon": {
         "backgroundColor": "#0D0A0B",
         "foregroundImage": "./assets/android-icon-foreground.png",
