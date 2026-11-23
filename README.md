@@ -48,6 +48,20 @@ NN1.76327c7072756562612d6c6f63616c7c7669707c323032362d31312d32335432313a34333a32
 
 Para probarla: Ajustes → escribe `prueba@ejemplo.com` y el código → Activar VIP. El mismo código vale en el otro teléfono con el mismo correo.
 
+## Generar el APK en GitHub (sin cuenta de Expo ni EAS)
+
+El repositorio ya incluye `.github/workflows/build-apk.yml`. Un runner de Ubuntu trae Java y el SDK de Android instalados, así que la compilación es gratis.
+
+```bash
+# 1. Crea un repo vacío en github.com y copia su URL
+git remote add origin https://github.com/TU_USUARIO/nuestra-noche.git
+git push -u origin master
+```
+
+En GitHub: **Actions → Build APK → Run workflow**. Cuando termine, entra en el run y descarga el artefacto **`nuestra-noche-apk`**. Dentro del ZIP está `app-debug.apk`: cópialo al móvil e instálalo (hay que permitir «instalar apps desconocidas»).
+
+El APK de debug sirve para probar. Para vender conviene generar un release firmado con tu propio keystore; eso se añadirá como secreto de GitHub cuando tengas el repo.
+
 ## Verificación
 
 ```bash
