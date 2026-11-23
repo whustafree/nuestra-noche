@@ -5,6 +5,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { Card, Screen, SectionTitle, typography } from '../../components/ui';
 import { useApp } from '../../context/AppContext';
 import { colors } from '../../theme';
+import { maybePromptUpdate } from '../../updates';
 
 export default function AjustesScreen() {
   const { vip, licenseId, licenseEmail, usage, secretMode, saveLicense, removeLicense, setSecretMode } = useApp();
@@ -110,6 +111,16 @@ export default function AjustesScreen() {
         </Text>
       </Card>
 
+      <TouchableOpacity
+        onPress={async () => {
+          const found = await maybePromptUpdate(true);
+          if (!found) Alert.alert('Estás al día', 'No hay una versión nueva disponible.');
+        }}
+        style={styles.updateBtn}
+      >
+        <Text style={styles.updateText}>Buscar actualizaciones</Text>
+      </TouchableOpacity>
+
       <SectionTitle note="Qué incluye cada plan">Detalles</SectionTitle>
       <Card>
         <Text style={styles.detail}>Gratis · 3 postales al mes, pack Romance y encuesta completa</Text>
@@ -149,5 +160,7 @@ const styles = StyleSheet.create({
   switchOn: { backgroundColor: colors.gold },
   knob: { width: 13, height: 13, borderRadius: 7, backgroundColor: colors.cream },
   knobOn: { marginLeft: 13, backgroundColor: '#221506' },
+  updateBtn: { borderWidth: 1, borderColor: colors.goldSoft, borderRadius: 12, paddingVertical: 13, alignItems: 'center', marginTop: 18 },
+  updateText: { color: colors.gold, fontSize: 12, fontWeight: '600' },
   detail: { color: colors.creamDim, fontSize: 11, lineHeight: 18 },
 });
