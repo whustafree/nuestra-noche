@@ -39,16 +39,29 @@ jobs:
         env:
           CI: 1
 
-      - name: Compilar APK
+      - name: Generar keystore de firma
+        run: |
+          keytool -genkeypair -v -storetype PKCS12 \
+            -keystore "$RUNNER_TEMP/nn.keystore" -alias nn \
+            -keyalg RSA -keysize 2048 -validity 10000 \
+            -storepass 123456 -keypass 123456 \
+            -dname "CN=Nuestra Noche, OU=App, O=NN, L=ES, C=ES"
+
+      - name: Compilar APK release
         run: |
           sed -i 's/^reactNativeArchitectures=.*/reactNativeArchitectures=arm64-v8a/' android/gradle.properties
+          sed -i 's/^android.enableMinifyInReleaseBuilds=.*/android.enableMinifyInReleaseBuilds=false/' android/gradle.properties
           cd android
           chmod +x gradlew
-          ./gradlew assembleDebug --no-daemon -PreactNativeArchitectures=arm64-v8a
+          ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=arm64-v8a \
+            -Pandroid.injected.signing.store.file="$RUNNER_TEMP/nn.keystore" \
+            -Pandroid.injected.signing.store.password=123456 \
+            -Pandroid.injected.signing.key.alias=nn \
+            -Pandroid.injected.signing.key.password=123456
 
       - name: Subir APK
         uses: actions/upload-artifact@v4
         with:
           name: nuestra-noche-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          path: android/app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error

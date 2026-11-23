@@ -22,4 +22,4 @@ Invoke-WebRequest -Uri $apk.archive_download_url -Headers $headers -OutFile $zip
 
 $dest = Join-Path (Get-Location) 'apk'
 Expand-Archive -Path $zip -DestinationPath $dest -Force
-"APK descargada en: $dest\app-debug.apk"
+"APK descargada en: $dest\app-release.apk"
