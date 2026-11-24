@@ -2,28 +2,53 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState } 
 import type { ReactNode } from 'react';
 import * as SecureStore from 'expo-secure-store';
 import { getMeta, getUsage, initDb, setMeta } from '../db/store';
-import { hashEmail, parseLicense } from '../license';
+import { hashEmail, parseLicense, type License } from '../license';
+import type { PackId } from '../types';
 
-const LICENSE_KEY = 'nn_license';
+const LICENSES_KEY = 'nn_licenses';
+const LEGACY_KEY = 'nn_license';
+
+type LicenseRecord = { raw: string; email: string | null };
+export type StoredLicense = License & { email: string | null };
 
 type AppContextValue = {
   ready: boolean;
   vip: boolean;
+  licenses: StoredLicense[];
+  unlockedPacks: PackId[];
   licenseId: string | null;
   licenseEmail: string | null;
   usage: { count: number; limit: number };
   secretMode: boolean;
-  saveLicense: (raw: string, email?: string) => Promise<boolean>;
-  removeLicense: () => Promise<void>;
+  saveLicense: (raw: string, email?: string) => Promise<string | null>;
+  removeLicense: (id: string) => Promise<void>;
+  removeAllLicenses: () => Promise<void>;
   setSecretMode: (value: boolean) => Promise<void>;
   refresh: () => Promise<void>;
 };
 
 const AppContext = createContext<AppContextValue | null>(null);
 
+async function readRecords(): Promise<LicenseRecord[]> {
+  const stored = await SecureStore.getItemAsync(LICENSES_KEY);
+  if (stored) {
+    try {
+      const parsed = JSON.parse(stored);
+      if (Array.isArray(parsed)) return parsed as LicenseRecord[];
+    } catch {
+      // Almacenamiento corrupto: se intenta con el formato antiguo
+    }
+  }
+  const legacy = await SecureStore.getItemAsync(LEGACY_KEY);
+  if (legacy) return [{ raw: legacy, email: await getMeta('license_email') }];
+  return [];
+}
+
 export function AppProvider({ children }: { children: ReactNode }) {
   const [ready, setReady] = useState(false);
+  const [licenses, setLicenses] = useState<StoredLicense[]>([]);
   const [vip, setVip] = useState(false);
+  const [unlockedPacks, setUnlockedPacks] = useState<PackId[]>([]);
   const [licenseId, setLicenseId] = useState<string | null>(null);
   const [licenseEmail, setLicenseEmail] = useState<string | null>(null);
   const [usage, setUsage] = useState({ count: 0, limit: 3 });
@@ -34,15 +59,28 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const refresh = useCallback(async () => {
-    const [raw, storedSecret, storedEmail] = await Promise.all([
-      SecureStore.getItemAsync(LICENSE_KEY),
+    const [records, storedSecret] = await Promise.all([
+      readRecords(),
       getMeta('secret_mode'),
-      getMeta('license_email'),
     ]);
-    const license = raw ? parseLicense(raw, storedEmail ? await hashEmail(storedEmail) : null) : null;
-    setVip(Boolean(license));
-    setLicenseId(license?.id ?? null);
-    setLicenseEmail(storedEmail);
+
+    const parsed = await Promise.all(
+      records.map(async (record) => {
+        const hash = record.email ? await hashEmail(record.email) : null;
+        const license = parseLicense(record.raw, hash);
+        return license ? ({ ...license, email: record.email } satisfies StoredLicense) : null;
+      }),
+    );
+    const valid = parsed.filter((item): item is StoredLicense => item !== null);
+
+    setLicenses(valid);
+    setVip(valid.some((item) => item.plan === 'vip'));
+    setUnlockedPacks([
+      ...new Set(valid.filter((item) => item.plan === 'pack' && item.packId).map((item) => item.packId!)),
+    ]);
+    const vipLicense = valid.find((item) => item.plan === 'vip');
+    setLicenseId(vipLicense?.id ?? null);
+    setLicenseEmail(vipLicense?.email ?? null);
     setSecretModeState(storedSecret === '1');
     await refreshUsage();
   }, [refreshUsage]);
@@ -66,19 +104,40 @@ export function AppProvider({ children }: { children: ReactNode }) {
       const normalized = email?.trim().toLowerCase() || null;
       const expectedHash = normalized ? await hashEmail(normalized) : null;
       const license = parseLicense(raw, expectedHash);
-      if (!license) return false;
-      if (normalized && license.version === 'v2' && license.emailHash !== expectedHash) return false;
-      await SecureStore.setItemAsync(LICENSE_KEY, license.raw);
-      if (normalized) await setMeta('license_email', normalized);
+      if (!license) return null;
+
+      const records = await readRecords();
+      const label = license.plan === 'vip' ? 'vip' : license.packId!;
+      if (!records.some((record) => record.raw === license.raw)) {
+        await SecureStore.setItemAsync(
+          LICENSES_KEY,
+          JSON.stringify([...records, { raw: license.raw, email: normalized }]),
+        );
+      }
       await refresh();
-      return true;
+      return label;
     },
     [refresh],
   );
 
-  const removeLicense = useCallback(async () => {
-    await SecureStore.deleteItemAsync(LICENSE_KEY);
-    await setMeta('license_email', '');
+  const removeLicense = useCallback(
+    async (id: string) => {
+      const records = await readRecords();
+      const next: LicenseRecord[] = [];
+      for (const record of records) {
+        const hash = record.email ? await hashEmail(record.email) : null;
+        const license = parseLicense(record.raw, hash);
+        if (license?.id !== id) next.push(record);
+      }
+      await SecureStore.setItemAsync(LICENSES_KEY, JSON.stringify(next));
+      await refresh();
+    },
+    [refresh],
+  );
+
+  const removeAllLicenses = useCallback(async () => {
+    await SecureStore.deleteItemAsync(LICENSES_KEY);
+    await SecureStore.deleteItemAsync(LEGACY_KEY);
     await refresh();
   }, [refresh]);
 
@@ -91,18 +150,21 @@ export function AppProvider({ children }: { children: ReactNode }) {
     () => ({
       ready,
       vip,
+      licenses,
+      unlockedPacks,
       licenseId,
       licenseEmail,
       usage,
       secretMode,
       saveLicense,
       removeLicense,
+      removeAllLicenses,
       setSecretMode,
       refresh: async () => {
         await refresh();
       },
     }),
-    [ready, vip, licenseId, licenseEmail, usage, secretMode, saveLicense, removeLicense, setSecretMode, refresh],
+    [ready, vip, licenses, unlockedPacks, licenseId, licenseEmail, usage, secretMode, saveLicense, removeLicense, removeAllLicenses, setSecretMode, refresh],
   );
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;

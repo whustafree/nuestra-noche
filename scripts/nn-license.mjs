@@ -43,14 +43,16 @@ if (cmd === 'keygen') {
   const secret = hexToBytes(fs.readFileSync(secretPath, 'utf8').trim());
   const id = flag('id', 'cliente-01');
   const email = flag('email', '');
+  const pack = flag('pack', '');
+  const plan = pack ? `pack:${pack}` : 'vip';
   const issued = new Date().toISOString();
   const expires = flag('expires', 'none');
   const emailHash = email
     ? createHash('sha256').update(email.trim().toLowerCase()).digest('hex')
     : '';
   const payload = email
-    ? `v2|${id}|vip|${issued}|${expires}|${emailHash}`
-    : `v1|${id}|vip|${issued}|${expires}`;
+    ? `v2|${id}|${plan}|${issued}|${expires}|${emailHash}`
+    : `v1|${id}|${plan}|${issued}|${expires}`;
   const signature = nacl.sign.detached(asciiToBytes(payload), secret);
   const key = `NN1.${bytesToHex(asciiToBytes(payload))}.${bytesToHex(signature)}`;
   console.log(`LICENCIA PARA ${id}${email ? ` (${email.trim().toLowerCase()})` : ''}:`);
@@ -58,5 +60,5 @@ if (cmd === 'keygen') {
   if (email) console.log('Hash del correo: ' + emailHash);
 } else {
   console.log('Uso: node scripts/nn-license.mjs keygen');
-  console.log('     node scripts/nn-license.mjs sign --id CLIENTE [--email CORREO] [--expires ISO]');
+  console.log('     node scripts/nn-license.mjs sign --id CLIENTE [--email CORREO] [--pack retos] [--expires ISO]');
 }

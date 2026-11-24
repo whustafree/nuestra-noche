@@ -1,12 +1,14 @@
 import nacl from 'tweetnacl';
 import * as Crypto from 'expo-crypto';
+import { PACK_IDS, type PackId } from './types';
 
 /**
  * Licencias offline con firma Ed25519, opcionalmente ligadas a un correo.
  *
  * Formato: NN1.<payload_en_hex>.<firma_en_hex>
- * v1: "v1|<id>|vip|<emitida ISO>|<vence ISO o none>"
- * v2: "v2|<id>|vip|<emitida ISO>|<vence ISO o none>|<sha256(email en minúsculas)>"
+ * v1: "v1|<id>|<plan>|<emitida ISO>|<vence ISO o none>"
+ * v2: "v2|<id>|<plan>|<emitida ISO>|<vence ISO o none>|<sha256(email en minúsculas)>"
+ * plan = "vip" o "pack:<id>" (romance, picante, invitaciones, retos, sorpresas, reconciliacion)
  *
  * El correo viaja como hash: quien tenga el código no ve la dirección.
  * La app solo lleva la clave PÚBLICA; la privada se queda en tu máquina.
@@ -17,7 +19,8 @@ export const PUBLIC_KEY_HEX = 'bf8ba839ffef3e175932e812d05ae1bbdcddcce081abfa2ab
 export type License = {
   version: 'v1' | 'v2';
   id: string;
-  plan: 'vip';
+  plan: 'vip' | 'pack';
+  packId: PackId | null;
   issuedAt: string;
   expiresAt: string | null;
   emailHash: string | null;
@@ -71,8 +74,21 @@ export function parseLicense(key: string, expectedEmailHash?: string | null): Li
       return null;
     }
 
-    const [, id, plan, issuedAt, expiresRaw, emailHash] = fields;
-    if (plan !== 'vip' || !id) return null;
+    const [, id, rawPlan, issuedAt, expiresRaw, emailHash] = fields;
+    if (!id) return null;
+
+    let plan: License['plan'];
+    let packId: PackId | null = null;
+    if (rawPlan === 'vip') {
+      plan = 'vip';
+    } else if (rawPlan.startsWith('pack:')) {
+      const candidate = rawPlan.slice(5) as PackId;
+      if (!PACK_IDS.includes(candidate)) return null;
+      plan = 'pack';
+      packId = candidate;
+    } else {
+      return null;
+    }
 
     if (version === 'v2') {
       if (!/^[0-9a-f]{64}$/.test(emailHash)) return null;
@@ -89,6 +105,7 @@ export function parseLicense(key: string, expectedEmailHash?: string | null): Li
       version,
       id,
       plan,
+      packId,
       issuedAt,
       expiresAt,
       emailHash: version === 'v2' ? emailHash.toLowerCase() : null,

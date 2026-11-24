@@ -7,7 +7,7 @@ import { packs } from '../../data/content';
 import { colors, packColors, spacing } from '../../theme';
 
 export default function HomeScreen() {
-  const { vip, usage } = useApp();
+  const { vip, unlockedPacks, usage } = useApp();
 
   return (
     <Screen>
@@ -28,7 +28,7 @@ export default function HomeScreen() {
       <SectionTitle note="Elige un pack y crea una postal">Packs</SectionTitle>
       <View style={styles.grid}>
         {packs.map((pack) => {
-          const locked = pack.premium && !vip;
+          const locked = pack.premium && !vip && !unlockedPacks.includes(pack.id);
           return (
             <TouchableOpacity
               key={pack.id}
@@ -39,7 +39,7 @@ export default function HomeScreen() {
               <Ionicons name="heart-outline" size={20} color={packColors[pack.id]} />
               <Text style={styles.packName}>{pack.name}</Text>
               <Text style={styles.packCount}>{pack.count} postales</Text>
-              {locked ? <Text style={styles.packBadge}>VIP</Text> : null}
+              {locked ? <Text style={styles.packBadge}>$1,99</Text> : null}
             </TouchableOpacity>
           );
         })}

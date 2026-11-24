@@ -19,7 +19,8 @@ Postales, invitaciones y planes para parejas. Todo offline, sin cuenta y sin ser
 - [x] Bloqueo biométrico en modo discreto
 - [x] Carta animada por enlace (GitHub Pages, gratis)
 - [ ] Widget y icono camuflado (requieren trabajo nativo)
-- [ ] Packs sueltos de $1,99 y mapa integrado (v1.1)
+- [x] Packs sueltos de $1,99
+- [ ] Mapa integrado (v1.1)
 
 ## Arrancar
 
@@ -73,6 +74,24 @@ powershell -ExecutionPolicy Bypass -File scripts\download-apk.ps1
 
 El resultado queda en `apk\app-debug.apk` (compilado solo para `arm64-v8a`, compatible con el POCO X3 Pro).
 Repo: https://github.com/whustafree/nuestra-noche
+
+## Packs sueltos ($1,99)
+
+Cada pack se vende por separado con una licencia `pack:<id>`:
+
+```bash
+npm run license:sign -- --id cliente-02 --pack retos --email cliente@x.com
+```
+
+- El usuario pega el código en Ajustes → «Activar un código» (o pulsa el precio del pack y se precarga).
+- En ese teléfono se desbloquea **solo ese pack**; los demás siguen pidiendo VIP o su propio código.
+- La licencia VIP desbloquea todo y vale para los dos teléfonos.
+- Varias licencias conviven en el mismo móvil (VIP + varios packs).
+- Para probar: pack `retos` con correo `pack@ejemplo.com`:
+
+```
+NN1.76327c7061636b2d746573747c7061636b3a7265746f737c323032362d31312d32345430333a30343a31302e3737335a7c6e6f6e657c33363938646238666161643861353038636330336532346434373834333531333061306335306161663664313062343830313034633164373666373432336262.57c47a3e756b33a0e0f1ad00d12300295ee6fbe906ef037a0ca1c3d2156a69e9635f4750fb4ae0dea909df9ebd429ec2b683dfd8cf16f7944a6a83434b1b5e0c
+```
 
 ## Carta animada
 

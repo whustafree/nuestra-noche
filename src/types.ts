@@ -1,10 +1,13 @@
-export type PackId =
-  | 'romance'
-  | 'picante'
-  | 'invitaciones'
-  | 'retos'
-  | 'sorpresas'
-  | 'reconciliacion';
+export const PACK_IDS = [
+  'romance',
+  'picante',
+  'invitaciones',
+  'retos',
+  'sorpresas',
+  'reconciliacion',
+] as const;
+
+export type PackId = (typeof PACK_IDS)[number];
 
 export type Tone = 'romantic' | 'spicy' | 'invite' | 'playful' | 'tender';
 

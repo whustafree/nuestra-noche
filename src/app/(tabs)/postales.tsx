@@ -10,7 +10,7 @@ import type { PackId } from '../../types';
 export default function PostalesScreen() {
   const params = useLocalSearchParams<{ pack?: string }>();
   const [selected, setSelected] = useState<PackId>((params.pack as PackId) ?? 'romance');
-  const { vip } = useApp();
+  const { vip, unlockedPacks } = useApp();
 
   const visible = postcards.filter((p) => p.pack === selected);
   const pack = packs.find((p) => p.id === selected);
@@ -34,19 +34,23 @@ export default function PostalesScreen() {
       <View style={styles.banner}>
         <Text style={[styles.bannerTitle, { color: packColors[selected] }]}>{pack?.name}</Text>
         <Text style={styles.bannerNote}>
-          {visible.length} postales · {pack?.premium ? 'Pack VIP' : 'Incluido en gratis'}
+          {visible.length} postales ·{' '}
+          {!pack?.premium || vip || unlockedPacks.includes(selected)
+            ? 'Desbloqueado'
+            : 'VIP o $1,99'}
         </Text>
       </View>
 
       {visible.map((card) => {
-        const locked = card.premium && !vip;
+        const unlocked = !card.premium || vip || unlockedPacks.includes(card.pack);
+        const locked = !unlocked;
         return (
           <TouchableOpacity
             key={card.id}
             activeOpacity={0.75}
             onPress={() =>
               locked
-                ? router.push('/ajustes')
+                ? router.push({ pathname: '/ajustes', params: { pack: card.pack } })
                 : router.push(`/postal/${card.id}`)
             }
             style={[styles.card, { borderColor: packColors[selected] }]}
@@ -55,7 +59,7 @@ export default function PostalesScreen() {
             <View style={styles.cardFoot}>
               <Text style={styles.cardId}>{card.id}</Text>
               <Text style={[styles.cardTag, locked && styles.cardTagLocked]}>
-                {locked ? 'VIP' : 'USAR'}
+                {locked ? '$1,99' : 'USAR'}
               </Text>
             </View>
           </TouchableOpacity>
