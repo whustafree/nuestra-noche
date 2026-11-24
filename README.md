@@ -17,7 +17,7 @@ Postales, invitaciones y planes para parejas. Todo offline, sin cuenta y sin ser
 - [x] Ruleta de planes
 - [x] Resultado del test como imagen para compartir
 - [x] Bloqueo biométrico en modo discreto
-- [ ] Carta animada por enlace (necesita hosting estático gratuito)
+- [x] Carta animada por enlace (GitHub Pages, gratis)
 - [ ] Widget y icono camuflado (requieren trabajo nativo)
 - [ ] Packs sueltos de $1,99 y mapa integrado (v1.1)
 
@@ -73,6 +73,14 @@ powershell -ExecutionPolicy Bypass -File scripts\download-apk.ps1
 
 El resultado queda en `apk\app-debug.apk` (compilado solo para `arm64-v8a`, compatible con el POCO X3 Pro).
 Repo: https://github.com/whustafree/nuestra-noche
+
+## Carta animada
+
+El botón «Enviar carta animada» del editor genera un enlace con **todo el mensaje dentro del hash** (`#c=<JSON>`). Quien lo abre ve el sobre animado en el navegador sin instalar la app y sin que se guarde nada en ningún servidor.
+
+- Web: https://whustafree.github.io/nuestra-noche-carta/
+- Código de la web: repo público `nuestra-noche-carta` (el código de la app sigue privado)
+- Origen del enlace: `src/utils/cartaLink.ts`
 
 ## Aviso de versión nueva
 

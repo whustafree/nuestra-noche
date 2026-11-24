@@ -20,6 +20,7 @@ import { recordPostcard } from '../../db/store';
 import { useApp } from '../../context/AppContext';
 import { colors, spacing } from '../../theme';
 import { postcardHtml } from '../../utils/postcardHtml';
+import { buildCartaLink } from '../../utils/cartaLink';
 import SignaturePad from '../../components/SignaturePad';
 import type { PostcardFields } from '../../utils/postcardHtml';
 
@@ -92,6 +93,18 @@ export default function PostEditorScreen() {
     } finally {
       setBusy(false);
     }
+  }
+
+  async function shareAnimated() {
+    const link = buildCartaLink({
+      tone: card!.tone === 'spicy' ? 'spicy' : card!.tone === 'invite' ? 'invite' : 'romantic',
+      to: fields.to.trim(),
+      quote: fields.message.trim() || card!.text,
+      meta: [fields.place, fields.time].filter(Boolean).join(' · '),
+      sign: fields.signature.trim(),
+    });
+    await Clipboard.setStringAsync(link);
+    await Sharing.shareAsync(link, { dialogTitle: 'Carta animada de Nuestra Noche' });
   }
 
   async function copyText() {
@@ -189,6 +202,11 @@ export default function PostEditorScreen() {
         ) : (
           <Text style={styles.primaryText}>Generar PDF · A6 · compartir</Text>
         )}
+      </TouchableOpacity>
+
+      <TouchableOpacity onPress={shareAnimated} disabled={blocked} style={styles.animatedBtn}>
+        <Text style={styles.animatedTitle}>Enviar carta animada</Text>
+        <Text style={styles.animatedHint}>El receptor la abre en el navegador, sin instalar la app</Text>
       </TouchableOpacity>
 
       <TouchableOpacity onPress={printIt} disabled={busy || blocked} style={styles.secondary}>
@@ -292,6 +310,9 @@ const styles = StyleSheet.create({
   inputMultiline: { minHeight: 70, textAlignVertical: 'top' },
   primary: { backgroundColor: colors.gold, borderRadius: 12, paddingVertical: 15, alignItems: 'center', marginTop: 10 },
   primaryText: { color: '#221506', fontWeight: '700', fontSize: 13, letterSpacing: 1 },
+  animatedBtn: { borderWidth: 1, borderColor: colors.gold, borderRadius: 12, paddingVertical: 13, alignItems: 'center', marginTop: 10, backgroundColor: 'rgba(201,162,39,.07)' },
+  animatedTitle: { color: colors.gold, fontSize: 12, fontWeight: '700' },
+  animatedHint: { color: colors.creamFaint, fontSize: 9, marginTop: 3 },
   secondary: { borderWidth: 1, borderColor: colors.goldSoft, borderRadius: 12, paddingVertical: 12, alignItems: 'center', marginTop: 8 },
   secondaryText: { color: colors.creamDim, fontSize: 12 },
   disabled: { opacity: 0.4 },
