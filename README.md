@@ -20,7 +20,7 @@ Postales, invitaciones y planes para parejas. Todo offline, sin cuenta y sin ser
 - [x] Carta animada por enlace (GitHub Pages, gratis)
 - [ ] Widget y icono camuflado (requieren trabajo nativo)
 - [x] Packs sueltos de $1,99
-- [ ] Mapa integrado (v1.1)
+- [x] Mapa integrado con MapLibre + OpenStreetMap/CARTO (sin clave)
 
 ## Arrancar
 
@@ -74,6 +74,12 @@ powershell -ExecutionPolicy Bypass -File scripts\download-apk.ps1
 
 El resultado queda en `apk\app-debug.apk` (compilado solo para `arm64-v8a`, compatible con el POCO X3 Pro).
 Repo: https://github.com/whustafree/nuestra-noche
+
+## Mapa integrado
+
+Pestaña **Cerca**: pide permiso de ubicación, consulta la API de Overpass (OpenStreetMap) y muestra floristerías, tiendas de regalo y moteles en un mapa MapLibre con teselas de CARTO. Sin clave de API y sin servidor propio. Al tocar un sitio se abre una hoja con Google Maps / Uber / DiDi / enviar dirección.
+
+> MapLibre solo funciona con la **nueva arquitectura** de React Native (ya activada en `gradle.properties`) y necesita la build nativa generada por el workflow; no funciona en Expo Go.
 
 ## Packs sueltos ($1,99)
 

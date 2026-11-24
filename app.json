@@ -3,7 +3,7 @@
     "name": "Nuestra Noche",
     "slug": "nuestra-noche",
     "scheme": "nuestranoche",
-    "version": "0.1.5",
+    "version": "0.1.6",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "dark",
@@ -14,7 +14,7 @@
     },
     "android": {
       "package": "com.nuestranoche.app",
-      "versionCode": 6,
+      "versionCode": 7,
       "adaptiveIcon": {
         "backgroundColor": "#0D0A0B",
         "foregroundImage": "./assets/android-icon-foreground.png",
@@ -43,7 +43,8 @@
         {
           "microphonePermission": false
         }
-      ]
+      ],
+      "@maplibre/maplibre-react-native"
     ]
   }
 }

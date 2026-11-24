@@ -57,6 +57,10 @@ export default function HomeScreen() {
         <Text style={styles.rowTitle}>Planificador</Text>
         <Text style={styles.rowNote}>Qué, dónde y a qué hora os veis</Text>
       </Card>
+      <Card onPress={() => router.push('/cerca')} accent={colors.goldSoft}>
+        <Text style={styles.rowTitle}>Cerca de ti</Text>
+        <Text style={styles.rowNote}>Mapa con flores, regalos y moteles</Text>
+      </Card>
     </Screen>
   );
 }

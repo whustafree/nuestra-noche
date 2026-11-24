@@ -29,6 +29,7 @@ export default function TabsLayout() {
       <Tabs.Screen name="index" options={{ title: 'Inicio', tabBarIcon: icon('home-outline') }} />
       <Tabs.Screen name="postales" options={{ title: 'Postales', tabBarIcon: icon('mail-outline') }} />
       <Tabs.Screen name="planes" options={{ title: 'Planes', tabBarIcon: icon('calendar-outline') }} />
+      <Tabs.Screen name="cerca" options={{ title: 'Cerca', tabBarIcon: icon('map-outline') }} />
       <Tabs.Screen name="pareja" options={{ title: 'Pareja', tabBarIcon: icon('heart-outline') }} />
       <Tabs.Screen name="ajustes" options={{ title: 'Ajustes', tabBarIcon: icon('settings-outline') }} />
     </Tabs>
