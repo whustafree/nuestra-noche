@@ -3,7 +3,7 @@
     "name": "Nuestra Noche",
     "slug": "nuestra-noche",
     "scheme": "nuestranoche",
-    "version": "0.1.6",
+    "version": "0.1.7",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "dark",
@@ -14,7 +14,7 @@
     },
     "android": {
       "package": "com.nuestranoche.app",
-      "versionCode": 7,
+      "versionCode": 8,
       "adaptiveIcon": {
         "backgroundColor": "#0D0A0B",
         "foregroundImage": "./assets/android-icon-foreground.png",
@@ -44,7 +44,26 @@
           "microphonePermission": false
         }
       ],
-      "@maplibre/maplibre-react-native"
+      "@maplibre/maplibre-react-native",
+      [
+        "react-native-android-widget",
+        {
+          "widgets": [
+            {
+              "name": "NuestraNoche",
+              "label": "Nuestra Noche",
+              "minWidth": "320dp",
+              "minHeight": "120dp",
+              "targetCellWidth": 5,
+              "targetCellHeight": 2,
+              "description": "Tus postales y tu pareja, a mano",
+              "previewImage": "./assets/widget-preview/nn.png",
+              "updatePeriodMillis": 1800000
+            }
+          ]
+        }
+      ],
+      "./plugins/withDisguiseIcon.js"
     ]
   }
 }

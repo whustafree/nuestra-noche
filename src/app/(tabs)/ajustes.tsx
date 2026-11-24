@@ -1,8 +1,9 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useLocalSearchParams } from 'expo-router';
 import { Alert, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import * as Clipboard from 'expo-clipboard';
 import { Ionicons } from '@expo/vector-icons';
+import { changeIcon, getIcon, resetIcon } from 'react-native-change-icon';
 import { Card, Empty, Screen, SectionTitle, typography } from '../../components/ui';
 import { packs } from '../../data/content';
 import { useApp } from '../../context/AppContext';
@@ -32,6 +33,23 @@ export default function AjustesScreen() {
     (params.pack as PackId) ?? null,
   );
   const [busy, setBusy] = useState(false);
+  const [disguised, setDisguised] = useState(false);
+
+  useEffect(() => {
+    getIcon()
+      .then((name) => setDisguised(String(name).toLowerCase().includes('disguise')))
+      .catch(() => undefined);
+  }, []);
+
+  async function toggleDisguise(value: boolean) {
+    try {
+      if (value) await changeIcon('Disguise');
+      else await resetIcon();
+      setDisguised(value);
+    } catch {
+      Alert.alert('No se pudo cambiar el icono', 'Tu lanzador no permite cambiar iconos.');
+    }
+  }
 
   async function activate() {
     setBusy(true);
@@ -211,6 +229,16 @@ export default function AjustesScreen() {
           </View>
           <View style={[styles.switch, secretMode && styles.switchOn]}>
             <View style={[styles.knob, secretMode && styles.knobOn]} />
+          </View>
+        </TouchableOpacity>
+        <View style={styles.divider} />
+        <TouchableOpacity onPress={() => toggleDisguise(!disguised)} style={styles.row}>
+          <View style={{ flex: 1 }}>
+            <Text style={styles.rowTitle}>Icono camuflado</Text>
+            <Text style={styles.rowNote}>Parece una app de notas en el lanzador</Text>
+          </View>
+          <View style={[styles.switch, disguised && styles.switchOn]}>
+            <View style={[styles.knob, disguised && styles.knobOn]} />
           </View>
         </TouchableOpacity>
         <View style={styles.divider} />

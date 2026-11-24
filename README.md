@@ -18,7 +18,8 @@ Postales, invitaciones y planes para parejas. Todo offline, sin cuenta y sin ser
 - [x] Resultado del test como imagen para compartir
 - [x] Bloqueo biométrico en modo discreto
 - [x] Carta animada por enlace (GitHub Pages, gratis)
-- [ ] Widget y icono camuflado (requieren trabajo nativo)
+- [x] Widget de Android y icono camuflado
+- [ ] Postales físicas con envío (requieren imprenta y franqueo: coste por unidad)
 - [x] Packs sueltos de $1,99
 - [x] Mapa integrado con MapLibre + OpenStreetMap/CARTO (sin clave)
 
@@ -74,6 +75,11 @@ powershell -ExecutionPolicy Bypass -File scripts\download-apk.ps1
 
 El resultado queda en `apk\app-debug.apk` (compilado solo para `arm64-v8a`, compatible con el POCO X3 Pro).
 Repo: https://github.com/whustafree/nuestra-noche
+
+## Widget e icono camuflado
+
+- Widget de Android («Nuestra Noche»): se añade desde el lanzador; al tocarlo abre la app. Definido en `widget/` y registrado en `index.ts` antes de `expo-router/entry`.
+- Icono camuflado: Ajustes → Privacidad → «Icono camuflado». Cambia el icono de lanzador por uno que parece una app de notas. El plugin `plugins/withDisguiseIcon.js` crea los `activity-alias` y copia el PNG en todos los `mipmap-*`.
 
 ## Mapa integrado
 
