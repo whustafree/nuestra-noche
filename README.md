@@ -13,9 +13,12 @@ Postales, invitaciones y planes para parejas. Todo offline, sin cuenta y sin ser
 - [x] Momento del día: pregunta diaria, respuestas ciegas hasta que contestan los dos, racha
 - [x] Modo discreto: avisos neutros (bandera persistida)
 - [x] Marca de agua en la postal gratis, PDF limpio en VIP
-- [ ] Postal con foto y firma dibujada
+- [x] Postal con foto y firma dibujada
+- [x] Ruleta de planes
+- [x] Resultado del test como imagen para compartir
+- [x] Bloqueo biométrico en modo discreto
 - [ ] Carta animada por enlace (necesita hosting estático gratuito)
-- [ ] Widget, ruleta de planes, icono camuflado, resultado del test como imagen
+- [ ] Widget y icono camuflado (requieren trabajo nativo)
 - [ ] Packs sueltos de $1,99 y mapa integrado (v1.1)
 
 ## Arrancar

@@ -7,6 +7,17 @@ import { listPlans, makeId, removePlan, savePlan } from '../../db/store';
 import { colors, spacing } from '../../theme';
 import type { Plan } from '../../types';
 
+const planIdeas = [
+  { title: 'Helado improvisado', time: '19:00', place: 'Heladería La Fiorentina', note: 'Elige tú el sabor' },
+  { title: 'Cena en casa con velas', time: '21:00', place: 'Casa', note: 'Tú llevas el vino' },
+  { title: 'Noche de cine', time: '21:30', place: 'Casa', note: 'La película la elige el otro' },
+  { title: 'Paseo sin rumbo', time: '18:00', place: 'Centro', note: 'Sin mapa y sin prisa' },
+  { title: 'Escapada de 24 horas', time: '09:00', place: 'Por decidir', note: 'Maleta hecha' },
+  { title: 'Masaje en pareja', time: '18:30', place: 'Centro de masajes', note: 'Reserva para los dos' },
+  { title: 'Desayuno a deshoras', time: '11:30', place: 'Cafetería de la esquina', note: 'Día libre' },
+  { title: 'Noche distinta', time: '23:00', place: 'Motel Aurora', note: 'Solo los dos' },
+];
+
 export default function PlanesScreen() {
   const [plans, setPlans] = useState<Plan[]>([]);
   const [adding, setAdding] = useState(false);
@@ -20,6 +31,19 @@ export default function PlanesScreen() {
     const t = setInterval(() => setNow(Date.now()), 60_000);
     return () => clearInterval(t);
   }, []);
+
+  function spin() {
+    const idea = planIdeas[Math.floor(Math.random() * planIdeas.length)];
+    setDraft({
+      title: idea.title,
+      date: '',
+      time: idea.time,
+      place: idea.place,
+      note: idea.note,
+      secret: false,
+    });
+    setAdding(true);
+  }
 
   async function create() {
     if (!draft.title.trim() || !draft.date.trim()) return;
@@ -76,6 +100,11 @@ export default function PlanesScreen() {
       ) : null}
 
       <PrimaryButton label={adding ? 'Cancelar' : '+ Nuevo plan'} onPress={() => setAdding((v) => !v)} variant={adding ? 'outline' : 'gold'} />
+
+      <TouchableOpacity onPress={spin} style={styles.spinBtn}>
+        <Text style={styles.spinText}>Girar ruleta de planes</Text>
+        <Text style={styles.spinHint}>Si no sabéis qué hacer, que decida el azar</Text>
+      </TouchableOpacity>
 
       {adding ? (
         <View style={styles.form}>
@@ -172,6 +201,9 @@ const styles = StyleSheet.create({
   daysLabel: { color: colors.creamFaint, fontSize: 12, textTransform: 'uppercase', letterSpacing: 2 },
   placeBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 12 },
   placeText: { color: colors.gold, fontSize: 11 },
+  spinBtn: { borderWidth: 1, borderColor: colors.goldSoft, borderRadius: 12, paddingVertical: 12, paddingHorizontal: 14, marginTop: 8 },
+  spinText: { color: colors.gold, fontSize: 12, fontWeight: '600', textAlign: 'center' },
+  spinHint: { color: colors.creamFaint, fontSize: 9, textAlign: 'center', marginTop: 3 },
   form: { borderWidth: 1, borderColor: colors.goldSoft, borderRadius: 14, padding: 14, marginTop: 12 },
   field: { marginBottom: 12 },
   fieldLabel: { color: colors.gold, fontSize: 9, letterSpacing: 2, textTransform: 'uppercase', marginBottom: 5 },

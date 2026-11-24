@@ -6,6 +6,8 @@ export type PostcardFields = {
   place: string;
   time: string;
   signature: string;
+  photoBase64?: string | null;
+  signaturePath?: string | null;
 };
 
 function esc(value: string): string {
@@ -62,6 +64,9 @@ export function postcardHtml(postcard: Postcard, fields: PostcardFields, vip: bo
         color:rgba(243,233,220,.6); margin-bottom:5mm; }
   .meta { font-family:Arial,sans-serif; font-size:8px; letter-spacing:1px; margin-top:7mm; color:${t.accent}; }
   .sign { font-size:13px; font-style:italic; margin-top:5mm; opacity:.85; }
+  .photo { width:24mm; height:24mm; border-radius:12mm; object-fit:cover;
+           border:0.4mm solid rgba(201,162,39,.7); margin-bottom:7mm; }
+  .ink { margin-top:4mm; }
   .seal { position:absolute; bottom:9mm; width:11mm; height:11mm; border-radius:50%;
           background:radial-gradient(circle at 35% 30%, #9a2d3b, #5a1420);
           border:0.3mm solid rgba(201,162,39,.6); display:flex; align-items:center; justify-content:center;
@@ -77,12 +82,14 @@ export function postcardHtml(postcard: Postcard, fields: PostcardFields, vip: bo
           color:rgba(107,31,42,.65); }
 </style></head><body>
   <div class="page front">
-    ${moon.replace(/ACCENT/g, t.accent)}
+    ${fields.photoBase64 ? `<img class="photo" src="data:image/jpeg;base64,${fields.photoBase64}" />` : moon.replace(/ACCENT/g, t.accent)}
     <div class="brand">NUESTRA NOCHE</div>
     ${fields.to ? `<div class="to">Para ${esc(fields.to)}</div>` : ''}
     <div class="quote">${nl2br(message)}</div>
     ${meta ? `<div class="meta">${esc(meta)}</div>` : ''}
-    ${fields.signature ? `<div class="sign">${esc(fields.signature)}</div>` : ''}
+    ${fields.signaturePath
+      ? `<svg class="ink" width="150" height="42" viewBox="0 0 150 42" fill="none"><path d="${fields.signaturePath}" stroke="${t.ink}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`
+      : fields.signature ? `<div class="sign">${esc(fields.signature)}</div>` : ''}
     <div class="seal">NN</div>
     ${watermark}
   </div>

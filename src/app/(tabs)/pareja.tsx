@@ -1,7 +1,10 @@
 import { useFocusEffect } from 'expo-router';
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
+import type { ComponentRef } from 'react';
 import { ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import * as Clipboard from 'expo-clipboard';
+import * as Sharing from 'expo-sharing';
+import { captureRef } from 'react-native-view-shot';
 import { Ionicons } from '@expo/vector-icons';
 import { Empty, SectionTitle, typography } from '../../components/ui';
 import { quizQuestions } from '../../data/content';
@@ -31,6 +34,7 @@ export default function ParejaScreen() {
   const [dailyPartner, setDailyPartner] = useState('');
   const [revealed, setRevealed] = useState(false);
   const { secretMode } = useApp();
+  const shareCard = useRef<ComponentRef<typeof View> | null>(null);
 
   const load = useCallback(async () => {
     const [yo, pareja] = await Promise.all([getQuizAnswers('yo'), getQuizAnswers('pareja')]);
@@ -74,6 +78,16 @@ export default function ParejaScreen() {
       await registerDailyActivity(dayKey());
     }
     await load();
+  }
+
+  async function shareImage() {
+    if (!shareCard.current) return;
+    try {
+      const uri = await captureRef(shareCard, { format: 'png', width: 750 });
+      await Sharing.shareAsync(uri, { mimeType: 'image/png', dialogTitle: 'Nuestra Noche' });
+    } catch {
+      // compartir cancelado
+    }
   }
 
   async function shareResults() {
@@ -185,7 +199,10 @@ export default function ParejaScreen() {
           )}
 
           <TouchableOpacity onPress={shareResults} style={styles.shareBtn}>
-            <Text style={styles.shareText}>Compartir resultado</Text>
+            <Text style={styles.shareText}>Compartir resultado (texto)</Text>
+          </TouchableOpacity>
+          <TouchableOpacity onPress={shareImage} style={styles.shareBtn}>
+            <Text style={styles.shareText}>Compartir imagen bonita</Text>
           </TouchableOpacity>
         </>
       ) : null}
@@ -231,6 +248,19 @@ export default function ParejaScreen() {
           </View>
         </>
       ) : null}
+
+      <View ref={shareCard} style={styles.shareCard} collapsable={false}>
+        <Text style={styles.shareCardBrand}>NUESTRA NOCHE</Text>
+        <Text style={styles.shareCardTitle}>Conoce a tu pareja</Text>
+        <Text style={styles.shareCardScore}>{score.hits} / {score.total}</Text>
+        <Text style={styles.shareCardSub}>preguntas en las que coincidís</Text>
+        {matches.slice(0, 3).map((m, i) => (
+          <Text key={m.gift.id} style={styles.shareCardGift}>
+            {i + 1}. {m.gift.title}
+          </Text>
+        ))}
+        <Text style={styles.shareCardFoot}>Hecho para los dos</Text>
+      </View>
     </ScrollView>
   );
 }
@@ -305,5 +335,20 @@ const styles = StyleSheet.create({
   smallBtn: { backgroundColor: colors.gold, borderRadius: 10, paddingVertical: 10, alignItems: 'center', marginTop: 12 },
   smallBtnText: { color: '#221506', fontWeight: '700', fontSize: 11 },
   partnerAnswer: { color: colors.cream, fontFamily: typography.displayFont, fontStyle: 'italic', fontSize: 17, marginTop: 4 },
+  shareCard: {
+    position: 'absolute',
+    left: -2000,
+    top: 0,
+    width: 360,
+    padding: 34,
+    backgroundColor: '#3d1017',
+    alignItems: 'center',
+  },
+  shareCardBrand: { color: colors.gold, fontSize: 10, letterSpacing: 4 },
+  shareCardTitle: { color: colors.cream, fontFamily: typography.displayFont, fontSize: 28, marginTop: 14 },
+  shareCardScore: { color: colors.gold, fontFamily: typography.displayFont, fontSize: 48, marginTop: 10 },
+  shareCardSub: { color: colors.creamDim, fontSize: 11, marginTop: 2 },
+  shareCardGift: { color: colors.cream, fontSize: 13, marginTop: 12 },
+  shareCardFoot: { color: colors.creamFaint, fontSize: 9, letterSpacing: 2, marginTop: 26 },
   revealed: { color: colors.gold, fontSize: 11, textAlign: 'center', marginTop: 12 },
 });

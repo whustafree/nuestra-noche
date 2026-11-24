@@ -2,6 +2,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import {
   ActivityIndicator,
+  Image,
   ScrollView,
   StyleSheet,
   Text,
@@ -9,6 +10,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import * as ImagePicker from 'expo-image-picker';
 import { Ionicons } from '@expo/vector-icons';
 import * as Print from 'expo-print';
 import * as Sharing from 'expo-sharing';
@@ -18,6 +20,7 @@ import { recordPostcard } from '../../db/store';
 import { useApp } from '../../context/AppContext';
 import { colors, spacing } from '../../theme';
 import { postcardHtml } from '../../utils/postcardHtml';
+import SignaturePad from '../../components/SignaturePad';
 import type { PostcardFields } from '../../utils/postcardHtml';
 
 export default function PostEditorScreen() {
@@ -32,6 +35,8 @@ export default function PostEditorScreen() {
     place: '',
     time: '',
     signature: '',
+    photoBase64: null,
+    signaturePath: null,
   }));
 
   if (!card) {
@@ -93,6 +98,21 @@ export default function PostEditorScreen() {
     await Clipboard.setStringAsync(`${fields.message || card!.text}\n\n${fields.place} ${fields.time}`);
   }
 
+  async function pickPhoto() {
+    const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
+    if (!permission.granted) return;
+    const result = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ['images'],
+      allowsEditing: true,
+      aspect: [1, 1],
+      quality: 0.7,
+      base64: true,
+    });
+    if (!result.canceled && result.assets[0]?.base64) {
+      setFields((f) => ({ ...f, photoBase64: result.assets[0].base64 ?? null }));
+    }
+  }
+
   return (
     <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
       <View style={styles.header}>
@@ -129,11 +149,35 @@ export default function PostEditorScreen() {
         </View>
       </View>
 
+      <View style={styles.photoRow}>
+        <TouchableOpacity onPress={pickPhoto} style={styles.photoBtn}>
+          <Text style={styles.photoBtnText}>{fields.photoBase64 ? 'Cambiar foto' : '+ Añadir foto'}</Text>
+        </TouchableOpacity>
+        {fields.photoBase64 ? (
+          <TouchableOpacity onPress={() => setFields((f) => ({ ...f, photoBase64: null }))}>
+            <Image
+              source={{ uri: `data:image/jpeg;base64,${fields.photoBase64}` }}
+              style={styles.thumb}
+            />
+          </TouchableOpacity>
+        ) : null}
+      </View>
+
       <Field label="Para" value={fields.to} onChange={set('to')} placeholder="Mi amor" />
       <Field label="Mensaje" value={fields.message} onChange={set('message')} multiline />
       <Field label="Lugar" value={fields.place} onChange={set('place')} placeholder="Heladería La Fiorentina" />
       <Field label="Hora" value={fields.time} onChange={set('time')} placeholder="21:00" />
       <Field label="Firma" value={fields.signature} onChange={set('signature')} placeholder="Siempre tuya" />
+
+      <View style={styles.signHead}>
+        <Text style={styles.fieldLabel}>O firma con el dedo</Text>
+        {fields.signaturePath ? (
+          <TouchableOpacity onPress={() => setFields((f) => ({ ...f, signaturePath: null }))}>
+            <Text style={styles.clearSign}>Borrar</Text>
+          </TouchableOpacity>
+        ) : null}
+      </View>
+      <SignaturePad onChange={(path) => setFields((f) => ({ ...f, signaturePath: path }))} />
 
       <TouchableOpacity
         onPress={makePdf}
@@ -230,6 +274,12 @@ const styles = StyleSheet.create({
   previewBrand: { color: colors.gold, fontSize: 7, letterSpacing: 3, marginTop: 10, marginBottom: 14 },
   previewText: { color: colors.cream, fontFamily: 'serif', fontStyle: 'italic', fontSize: 18, lineHeight: 25, textAlign: 'center' },
   previewMeta: { color: colors.gold, fontSize: 9, letterSpacing: 1, marginTop: 14, textAlign: 'center' },
+  photoRow: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 14 },
+  photoBtn: { borderWidth: 1, borderColor: colors.goldSoft, borderRadius: 10, paddingVertical: 9, paddingHorizontal: 14 },
+  photoBtnText: { color: colors.gold, fontSize: 11 },
+  thumb: { width: 42, height: 42, borderRadius: 21, borderWidth: 1, borderColor: colors.gold },
+  signHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 },
+  clearSign: { color: colors.spice, fontSize: 10 },
   field: { marginBottom: 14 },
   fieldLabel: { color: colors.gold, fontSize: 9, letterSpacing: 2, textTransform: 'uppercase', marginBottom: 6 },
   input: {
